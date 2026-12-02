@@ -6,5 +6,5 @@
   "dependencies": ["timer_list"],
   "documentation": "https://github.com/cooklang/cooklang-server",
   "iot_class": "local_push",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

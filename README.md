@@ -1,42 +1,40 @@
 # Cooklang Timers
 
-A Home Assistant integration that provides a `timer_list` entity for the
-[Cooklang recipe app](https://github.com/andrewperkins), and plays a sound and a
-spoken timer name on the media player you choose.
+A Home Assistant integration that links to your
+[Cooklang recipe app](https://github.com/andrewperkins/cooklang-server) by URL:
+
+- Timers started in cook mode appear in Home Assistant as a native
+  `timer_list` entity, even though the app owns them.
+- Home Assistant's own timer lists (voice satellites, automations) appear in
+  the app's **Timers** page, read-only.
+- When a cook timer finishes, Home Assistant plays a sound and speaks the
+  timer's name on the media player you choose.
+
+No Home Assistant URL or token goes in the app's environment: the integration
+holds the connection, and the app is the source of truth for cook timers.
 
 Requires Home Assistant **2026.12** or newer.
 
-## Install with HACS
+## Install
 
-1. Open **HACS → three-dot menu → Custom repositories**.
-2. Repository: `https://github.com/andrewperkins/cooklang-timers`
-   Category: **Integration** → **Add**.
-3. Search for **Cooklang Timers** in HACS and choose **Download**.
-4. Restart Home Assistant.
-
-## Set it up
-
-1. **Settings → Devices & services → Add integration → Cooklang Timers**.
-2. Choose a name, the media player, the `tts.*` entity, an optional sound URL
+1. **HACS → three-dot menu → Custom repositories**
+   - Repository: `https://github.com/andrewperkins/cooklang-timers`
+   - Category: **Integration** → **Add**
+2. Search for **Cooklang Timers** in HACS and choose **Download**.
+3. Restart Home Assistant.
+4. **Settings → Devices & services → Add integration → Cooklang Timers**.
+5. Enter the Cooklang base URL (for example `http://cooklang.local:3000`).
+   If the app sets `TIMER_API_TOKEN`, enter the same value.
+6. Pick the media player, the optional `tts.*` entity, an optional sound URL
    and how long to wait after the sound before speaking.
-3. The integration creates `timer_list.<name>` (for example
-   `timer_list.cooklang`). Change the audio settings later with **Configure**.
 
-## Connect the Cooklang app
+Setup lives entirely in Home Assistant; **Configure** on the integration edits
+the URL, token and audio settings. The entity is `timer_list.cooklang`.
 
-```env
-HA_URL=http://homeassistant.local:8123
-HA_TOKEN=<long-lived token>
-HA_MEDIA_PLAYER=media_player.kitchen
-HA_TIMER_LIST_ENTITY=timer_list.cooklang
-```
+## App side
 
-Leave `HA_SOUND_URL` and `HA_TTS_ENTITY` unset in the app so the integration is
-the only thing that speaks. The app starts, pauses, lists and removes timers
-through the list entity.
+Nothing to configure. Optional: set `TIMER_API_TOKEN` in the app to require a
+bearer token on its `/api/timers` endpoints (use the same value here).
 
-## Notes
-
-- Timers live in Home Assistant memory; a restart clears active timers.
-- Finished and cancelled timers stay in the list as archived items until the
-  app removes them.
+The app keeps recipe and step context, so each timer's **Back to step** button
+still opens the exact cooking step.

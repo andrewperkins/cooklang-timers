@@ -16,8 +16,8 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the Cooklang timer list entity."""
-    entity = CooklangTimerList(entry)
+    entity = CooklangTimerList(hass, entry)
     async_add_entities([entity])
 
-    announcer = Announcer(hass, entry)
+    announcer = Announcer(hass, entry, entity.async_remove_app_timer)
     entry.async_on_unload(entity.async_subscribe_updates(announcer.handle))

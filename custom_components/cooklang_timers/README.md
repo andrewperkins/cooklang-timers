@@ -1,8 +1,8 @@
 # Cooklang Timers (Home Assistant custom integration)
 
-Provides a `timer_list` entity for the Cooklang app, and handles the finish
-sound + spoken timer name on a media player. This removes the need for a voice
-satellite to own the timer list.
+Mirrors the timers owned by the Cooklang app into a native `timer_list` entity,
+and shows Home Assistant's own `timer_list` timers inside the app, read-only.
+Adding the integration and entering the Cooklang URL is the whole setup.
 
 Requires Home Assistant **2026.12** or newer (the `timer_list` building block).
 
@@ -19,29 +19,38 @@ Requires Home Assistant **2026.12** or newer (the `timer_list` building block).
 
 2. Restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Cooklang Timers**.
-4. Pick a name, the media player, the `tts.*` entity and, optionally, a sound
-   URL and the seconds to wait after the sound before speaking.
+4. Enter the Cooklang base URL (for example `http://cooklang.local:3000`). If
+   the app sets `TIMER_API_TOKEN`, enter the same value as the token.
+5. Pick the media player, the optional `tts.*` entity, an optional sound URL and
+   the seconds to wait after the sound before speaking.
 
-The integration creates `timer_list.<name>` (for example
-`timer_list.cooklang`). Timers started by the Cooklang app or by any
-automation land in that list, and appear on the timer list card/dialog.
+The integration creates `timer_list.cooklang`. Timers started in the Cooklang
+app appear there and can be paused, resumed, extended or removed from either
+side.
 
-## Connect the Cooklang app
+## What it does
 
-```env
-HA_URL=http://homeassistant.local:8123
-HA_TOKEN=<long-lived token>
-HA_MEDIA_PLAYER=media_player.kitchen
-HA_TIMER_LIST_ENTITY=timer_list.cooklang
-```
+- Keeps a snapshot of the app's local timers from `GET /api/timers/stream`,
+  falling back to polling `GET /api/timers` every 3 seconds while the stream is
+  down. Reconnects with backoff.
+- Forwards `timer_list` actions to the app: create, pause, unpause, add time,
+  finish, cancel and remove.
+- On a finished timer, plays the sound on the media player, speaks
+  “Timer <name> is finished”, then removes that timer from the app (once per
+  timer id).
+- Pushes every other `timer_list.*` entity (voice satellites and other timer
+  lists) to the app so they show up there read-only with their source entity.
+- Shows the entity as unavailable while the app is offline; no crashes and no
+  repeated announcements.
 
-Do **not** set `HA_SOUND_URL` or `HA_TTS_ENTITY` in the app when the
-integration handles the announcements — otherwise both would speak. The app
-still starts, pauses, lists and removes timers through the list entity.
+The app is the source of truth for cook timers. Home Assistant is the source of
+truth for its own `timer_list` timers.
 
 ## Notes
 
-- Timers live in memory: a Home Assistant restart clears active timers.
-- Finished and cancelled timers stay in the list as archived items; the app
-  removes them after announcing.
-- Change the audio settings any time via **Configure** on the integration.
+- Change the URL, token, media player, TTS entity, sound or wait any time via
+  **Configure** on the integration. Saving reloads it.
+- The app needs no Home Assistant URL or token; only the integration connects
+  to the app.
+- `timer_list` is a building block in Home Assistant: it cannot be added
+  directly, which is why this integration provides one.

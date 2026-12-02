@@ -2,10 +2,11 @@
   "config": {
     "step": {
       "user": {
-        "title": "Cooklang timer list",
-        "description": "Creates a timer_list entity for the Cooklang app. When a timer finishes, the sound plays on the chosen media player and the timer name is spoken.",
+        "title": "Connect to Cooklang",
+        "description": "Mirror the Cooklang app's cook timers into Home Assistant. Enter the URL of your Cooklang app. When a timer finishes, the sound plays on the chosen media player and the timer name is spoken.",
         "data": {
-          "name": "Name",
+          "url": "Cooklang URL",
+          "token": "Timer API token (optional)",
           "media_player": "Media player",
           "tts_entity": "Text-to-speech entity (optional)",
           "sound_url": "Sound URL (optional)",
@@ -13,21 +14,31 @@
         }
       }
     },
+    "error": {
+      "invalid_url": "Enter an http:// or https:// URL for the Cooklang app and choose a media player."
+    },
     "abort": {
-      "already_configured": "A timer list with this name already exists."
+      "already_configured": "This Cooklang app is already configured."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Cooklang timer audio",
+        "title": "Cooklang timers",
         "data": {
+          "url": "Cooklang URL",
+          "token": "Timer API token (optional)",
           "media_player": "Media player",
           "tts_entity": "Text-to-speech entity (optional)",
           "sound_url": "Sound URL (optional)",
           "sound_wait": "Seconds to wait after the sound before speaking"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timer_not_found": {
+      "message": "Timer {timer_id} was not found in the Cooklang app."
     }
   }
 }
