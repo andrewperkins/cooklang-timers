@@ -1,0 +1,10 @@
+{
+  "domain": "cooklang_timers",
+  "name": "Cooklang Timers",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["timer_list"],
+  "documentation": "https://github.com/cooklang/cooklang-server",
+  "iot_class": "local_push",
+  "version": "1.0.0"
+}

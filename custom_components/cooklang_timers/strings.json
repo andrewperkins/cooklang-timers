@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cooklang timer list",
+        "description": "Creates a timer_list entity for the Cooklang app. When a timer finishes, the sound plays on the chosen media player and the timer name is spoken.",
+        "data": {
+          "name": "Name",
+          "media_player": "Media player",
+          "tts_entity": "Text-to-speech entity (optional)",
+          "sound_url": "Sound URL (optional)",
+          "sound_wait": "Seconds to wait after the sound before speaking"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "A timer list with this name already exists."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cooklang timer audio",
+        "data": {
+          "media_player": "Media player",
+          "tts_entity": "Text-to-speech entity (optional)",
+          "sound_url": "Sound URL (optional)",
+          "sound_wait": "Seconds to wait after the sound before speaking"
+        }
+      }
+    }
+  }
+}
